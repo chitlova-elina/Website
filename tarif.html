@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Тариф</title>
+  <title>Тарифы и цены</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -13,45 +13,53 @@
     <a class="enter" href="login.html">Войти</a>
   </header>
   <main class="wrap">
-    <p class="kicker">После готовой недели</p>
-    <h1>Тариф</h1>
-    <p class="lead">Обещание одно: каждую неделю новый набор постов, публикация после кнопки «Одобрить».</p>
+    <p class="kicker">Тарифы и цены</p>
+    <h1>Выберите удобный старт</h1>
+    <p class="lead">Сначала три бесплатных материала. Дальше — недельный пакет. Месячный тариф готовится.</p>
+
     <article class="card">
-      <h2>Пробный период</h2>
-      <p>Семь дней. Контент-план, три поста и картинки из ваших фото. Площадки можно подключить и смотреть, что уходит после одобрения.</p>
+      <span class="badge">Бесплатно</span>
+      <p class="price">0 ₽</p>
+      <h2>Три материала</h2>
+      <p>Публичная проба: два статичных поста и одна карусель. Бесплатный комплект выдаётся один раз на подтверждённый аккаунт.</p>
+      <div class="btn-row">
+        <a class="btn" href="scenario.html">Попробовать бесплатно</a>
+      </div>
     </article>
+
     <article class="card">
-      <h2>Месяц</h2>
-      <p id="price-line">Один месяц ведения. Карту вводят на странице ЮMoney, не на этом сайте.</p>
-      <form id="pay-form" method="POST" action="https://yoomoney.ru/quickpay/confirm">
-        <input type="hidden" name="receiver" id="pay-receiver">
-        <input type="hidden" name="quickpay-form" value="button">
-        <input type="hidden" name="targets" id="pay-title">
-        <input type="hidden" name="sum" id="pay-sum" data-type="number">
-        <input type="hidden" name="paymentType" value="AC">
-        <input type="hidden" name="label" id="pay-label">
-        <div class="btn-row">
-          <button class="btn" id="pay-card" type="submit">Оплатить картой</button>
-          <button class="btn" id="pay-sbp" type="button">Оплатить через СБП</button>
-          <button class="btn-ghost" id="start-trial" type="button">Начать пробный период</button>
-        </div>
-      </form>
+      <span class="badge">Неделя</span>
+      <p class="price">500 ₽</p>
+      <h2>Семь новых материалов</h2>
+      <p>Базовый состав: три статичных поста, две карусели, два рилса. Бесплатные три в эти семь не входят. Можно уменьшить число сложных форматов в пользу постов.</p>
+      <ul class="muted">
+        <li>Разовая покупка пакета</li>
+        <li>Вариант еженедельного продления — только после явного согласия</li>
+        <li>Готовые файлы хранятся 72 часа — скачайте вовремя</li>
+      </ul>
+      <div class="btn-row">
+        <button class="btn" id="buy-once" type="button">Купить один пакет за 500 ₽</button>
+        <button class="btn-ghost" id="buy-renew" type="button">Подключить еженедельное продление за 500 ₽</button>
+      </div>
       <p class="notice" id="pay-setup" hidden></p>
     </article>
+
+    <article class="card">
+      <span class="badge">Скоро</span>
+      <p class="price">1500 ₽</p>
+      <h2>Месяц</h2>
+      <p>Цена сохранена. Объём, состав и правила периода ещё не утверждены — покупка пока недоступна.</p>
+      <div class="btn-row">
+        <button class="btn" type="button" disabled>Скоро</button>
+      </div>
+    </article>
+
     <div class="btn-row">
-      <a class="btn-ghost" href="scenario.html">Вернуться к неделе</a>
+      <a class="btn-ghost" href="scenario.html">К созданию материалов</a>
+      <a class="btn-ghost" href="cabinet.html">В кабинет</a>
     </div>
   </main>
-  <footer class="foot">
-    <nav>
-      <a href="tarif.html">Тариф</a>
-      <a href="about.html">О вас</a>
-      <a href="materials.html">Материалы</a>
-      <a href="offer.html">Оферта</a>
-      <a href="privacy.html">Политика конфиденциальности</a>
-    </nav>
-  </footer>
-  <script src="js/payment-config.js"></script>
+  <footer class="foot"><nav></nav></footer>
   <script src="js/common.js"></script>
   <script src="js/tarif.js"></script>
 </body>

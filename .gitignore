@@ -1,2 +1,6 @@
 yookassa.local.json
+ai.local.json
+.env
 node_modules
+data/
+*.log

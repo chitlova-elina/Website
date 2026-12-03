@@ -1,0 +1,10 @@
+{
+  "brief": { "name": "Лампа", "niche": "бьюти", "offer": "стрижка" },
+  "strategy": { "business": "ok" },
+  "plan": [
+    { "topic": "Пост", "format": "post", "thesis": "Факт", "cta": "Написать" },
+    { "topic": "Карусель", "format": "carousel", "thesis": "Шаги", "cta": "Сохранить" },
+    { "topic": "Рилс", "format": "reel", "thesis": "Показать", "cta": "Связаться", "reelType": "photos" }
+  ],
+  "files": []
+}

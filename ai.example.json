@@ -1,0 +1,6 @@
+{
+  "apiKey": "",
+  "xaiApiKey": "",
+  "textModel": "gpt-4.1-mini",
+  "imageModel": "gpt-image-1"
+}

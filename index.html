@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Соцсети каждую неделю</title>
+  <title>Неделя — контент на эту неделю</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -13,28 +13,55 @@
     <a class="enter" href="login.html">Войти</a>
   </header>
   <main class="home">
-    <p class="kicker">Для малого бизнеса</p>
-    <h1 class="home-title">Соцсети выходят каждую неделю. Вы только одобряете.</h1>
-    <p class="lead">Площадки: ВК, Telegram и MAX. План, тексты и картинки из ваших фото собираются по одной методике.</p>
+    <p class="kicker">Сервис контент-маркетолога</p>
+    <h1 class="home-title" id="home-title">Давайте вместе создадим контент на эту неделю!</h1>
+    <p class="lead">Этот сервис создан контент-маркетологом с опытом 15 лет. Даже если вы никогда не создавали контент самостоятельно, просто следуйте по шагам — у нас всё получится.</p>
     <div class="btn-row">
-      <a class="btn" href="scenario.html">Собрать неделю</a>
+      <a class="btn" href="scenario.html">Создать три бесплатных материала</a>
+      <a class="btn-ghost" href="tarif.html">Посмотреть тарифы</a>
     </div>
-    <ol class="path">
-      <li><span>1</span> Направление</li>
-      <li><span>2</span> Материалы</li>
-      <li><span>3</span> Одобрение</li>
-    </ol>
-    <p class="author">Сервис ведёт маркетолог. На главной одна кнопка: человек выбирает направление и дальше идёт по шагам.</p>
+    <div class="format-grid" aria-label="Что вы получите">
+      <article class="format-card">
+        <p class="tag">Пример</p>
+        <h3>Статичный пост</h3>
+        <p>Текст публикации и одно оформленное изображение, которое можно скачать.</p>
+      </article>
+      <article class="format-card">
+        <p class="tag">Пример</p>
+        <h3>Карусель</h3>
+        <p>Последовательность готовых слайдов с общим стилем и призывом к действию.</p>
+      </article>
+      <article class="format-card">
+        <p class="tag">Пример</p>
+        <h3>Готовый рилс</h3>
+        <p>Смонтированный вертикальный MP4, обложка и описание публикации.</p>
+      </article>
+    </div>
   </main>
   <footer class="foot">
-    <nav>
-      <a href="tarif.html">Тариф</a>
-      <a href="about.html">О вас</a>
-      <a href="materials.html">Материалы</a>
-      <a href="offer.html">Оферта</a>
-      <a href="privacy.html">Политика конфиденциальности</a>
-    </nav>
+    <nav></nav>
   </footer>
   <script src="js/common.js"></script>
+  <script>
+    (function () {
+      const title = document.querySelector("#home-title");
+      if (!title || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (sessionStorage.getItem("nedelya-title-shown")) {
+        title.classList.add("is-typed");
+        return;
+      }
+      const full = title.textContent;
+      title.textContent = "";
+      title.classList.add("is-typed");
+      let i = 0;
+      const timer = setInterval(() => {
+        title.textContent = full.slice(0, ++i);
+        if (i >= full.length) {
+          clearInterval(timer);
+          sessionStorage.setItem("nedelya-title-shown", "1");
+        }
+      }, 28);
+    })();
+  </script>
 </body>
 </html>

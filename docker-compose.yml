@@ -1,0 +1,19 @@
+services:
+  app:
+    image: node:22.19
+    working_dir: /app
+    volumes:
+      - ./:/app
+      - media_data:/data/media
+    command: sh -c "npm install && npm start"
+    environment:
+      - PORT=8756
+      - STORAGE_PATH=/data/media
+      - DEMO_MODE=true
+      - LIVE_AI_ENABLED=false
+      - DEV_AUTH_CODES=true
+    ports:
+      - "8756:8756"
+
+volumes:
+  media_data:
