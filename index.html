@@ -7,60 +7,106 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
+<body class="has-hero-first">
   <header class="top">
     <a class="brand" href="index.html" data-site-name>Неделя</a>
     <a class="enter" href="login.html">Войти</a>
   </header>
   <main class="home">
-    <p class="kicker">Сервис контент-маркетолога</p>
-    <h1 class="home-title" id="home-title">Давайте вместе создадим контент на эту неделю!</h1>
-    <p class="lead">Этот сервис создан контент-маркетологом с опытом 15 лет. Даже если вы никогда не создавали контент самостоятельно, просто следуйте по шагам — у нас всё получится.</p>
-    <div class="btn-row">
-      <a class="btn" href="scenario.html">Создать три бесплатных материала</a>
-      <a class="btn-ghost" href="tarif.html">Посмотреть тарифы</a>
-    </div>
-    <div class="format-grid" aria-label="Что вы получите">
-      <article class="format-card">
-        <p class="tag">Пример</p>
-        <h3>Статичный пост</h3>
-        <p>Текст публикации и одно оформленное изображение, которое можно скачать.</p>
-      </article>
-      <article class="format-card">
-        <p class="tag">Пример</p>
-        <h3>Карусель</h3>
-        <p>Последовательность готовых слайдов с общим стилем и призывом к действию.</p>
-      </article>
-      <article class="format-card">
-        <p class="tag">Пример</p>
-        <h3>Готовый рилс</h3>
-        <p>Смонтированный вертикальный MP4, обложка и описание публикации.</p>
-      </article>
-    </div>
+    <section class="hero" aria-label="Главный экран">
+      <div class="hero-visual" aria-hidden="true"></div>
+      <div class="hero-gallery" aria-label="Примеры постов">
+        <div id="polaroid-line"></div>
+      </div>
+      <div class="hero-content">
+        <p class="hero-brand" data-site-name>Неделя</p>
+        <p class="kicker hero-kicker">Сервис контент-маркетолога</p>
+        <h1 class="hero-title" id="home-title">Давайте вместе создадим контент на эту неделю!</h1>
+        <p class="hero-lead">Этот сервис создан контент-маркетологом с опытом 15 лет. Даже если вы никогда не создавали контент самостоятельно, просто следуйте по шагам — у нас всё получится.</p>
+        <div class="btn-row">
+          <a class="btn" href="scenario.html">Создать три бесплатных материала</a>
+          <a class="btn-ghost" href="tarif.html">Посмотреть тарифы</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="formats" aria-label="Что вы получите">
+      <div class="format-grid">
+        <article class="format-card">
+          <p class="tag">Пример</p>
+          <h3>Статичный пост</h3>
+          <p>Текст публикации и одно оформленное изображение, которое можно скачать.</p>
+        </article>
+        <article class="format-card">
+          <p class="tag">Пример</p>
+          <h3>Карусель</h3>
+          <p>Последовательность готовых слайдов с общим стилем и призывом к действию.</p>
+        </article>
+        <article class="format-card">
+          <p class="tag">Пример</p>
+          <h3>Готовый рилс</h3>
+          <p>Смонтированный вертикальный MP4, обложка и описание публикации.</p>
+        </article>
+      </div>
+    </section>
   </main>
   <footer class="foot">
     <nav></nav>
   </footer>
   <script src="js/common.js"></script>
+  <script src="js/polaroid-line.js"></script>
   <script>
     (function () {
-      const title = document.querySelector("#home-title");
-      if (!title || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      if (sessionStorage.getItem("nedelya-title-shown")) {
-        title.classList.add("is-typed");
-        return;
+      const top = document.querySelector(".top");
+      if (top) {
+        const syncTop = () => {
+          document.documentElement.style.setProperty("--top-h", top.getBoundingClientRect().height + "px");
+        };
+        syncTop();
+        window.addEventListener("resize", syncTop);
       }
-      const full = title.textContent;
-      title.textContent = "";
-      title.classList.add("is-typed");
-      let i = 0;
-      const timer = setInterval(() => {
-        title.textContent = full.slice(0, ++i);
-        if (i >= full.length) {
-          clearInterval(timer);
-          sessionStorage.setItem("nedelya-title-shown", "1");
+
+      const title = document.querySelector("#home-title");
+      if (title && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        if (sessionStorage.getItem("nedelya-title-shown")) {
+          title.classList.add("is-typed");
+        } else {
+          const full = title.textContent;
+          title.textContent = "";
+          title.classList.add("is-typed");
+          let i = 0;
+          const timer = setInterval(() => {
+            title.textContent = full.slice(0, ++i);
+            if (i >= full.length) {
+              clearInterval(timer);
+              sessionStorage.setItem("nedelya-title-shown", "1");
+            }
+          }, 28);
         }
-      }, 28);
+      }
+
+      mountPolaroidLine(document.querySelector("#polaroid-line"), {
+        height: "100%",
+        cardWidth: 250,
+        sag: 28,
+        swing: 1,
+        autoplay: 2200,
+        spring: 160,
+        loop: true,
+        string: "rgba(247, 249, 246, 0.55)",
+        background: "transparent",
+        ink: "#f7f9f6",
+        hideBar: true,
+        slides: [
+          { image: "assets/posts/1.png", title: "Пост", caption: "Понедельник", alt: "Пост 01 — Понедельник" },
+          { image: "assets/posts/2.png", title: "Карусель", caption: "Вторник", alt: "Пост 02 — Вторник" },
+          { image: "assets/posts/3.png", title: "Рилс", caption: "Среда", alt: "Пост 03 — Среда" },
+          { image: "assets/posts/4.png", title: "Опрос", caption: "Четверг", alt: "Пост 04 — Четверг" },
+          { image: "assets/posts/5.png", title: "Чек-лист", caption: "Пятница", alt: "Пост 05 — Пятница" },
+          { image: "assets/posts/6.png", title: "Сторис", caption: "Суббота", alt: "Пост 06 — Суббота" },
+          { image: "assets/posts/7.png", title: "Дайджест", caption: "Воскресенье", alt: "Пост 07 — Воскресенье" }
+        ]
+      });
     })();
   </script>
 </body>
