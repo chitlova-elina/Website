@@ -7,6 +7,7 @@ const { ensureDirs, withDb, id, publicMaterial, cleanupExpired } = require("./li
 const auth = require("./lib/auth");
 const ai = require("./ai");
 const jobs = require("./lib/jobs");
+const video = require("./lib/video");
 
 ensureDirs();
 cleanupExpired();
@@ -132,18 +133,56 @@ async function createWeekPayment(req, res, mode) {
   sendJson(res, 200, { url });
 }
 
+const supportChatHits = new Map();
+
+function allowSupportChat(key) {
+  const now = Date.now();
+  const windowMs = 60 * 60 * 1000;
+  const limit = 30;
+  const row = supportChatHits.get(key) || { count: 0, start: now };
+  if (now - row.start > windowMs) {
+    row.count = 0;
+    row.start = now;
+  }
+  row.count += 1;
+  supportChatHits.set(key, row);
+  return row.count <= limit;
+}
+
 async function handleApi(req, res, urlPath) {
   const me = owner(req, res);
 
+  if (req.method === "POST" && urlPath === "/api/support/chat") {
+    if (!allowSupportChat(me.user?.id || me.guestId || req.socket.remoteAddress || "anon")) {
+      return sendJson(res, 429, { message: "Слишком много сообщений. Подождите немного или напишите Элине напрямую." });
+    }
+    let body;
+    try {
+      body = JSON.parse((await readBody(req, 100_000)).toString("utf8") || "{}");
+    } catch (error) {
+      return sendJson(res, 400, { message: "Не удалось прочитать сообщение." });
+    }
+    try {
+      const result = await ai.supportChat({
+        message: body.message,
+        history: body.history || []
+      });
+      return sendJson(res, 200, result);
+    } catch (error) {
+      console.error("[support-chat]", error);
+      return sendJson(res, 400, { message: error.message || "Не удалось получить ответ." });
+    }
+  }
+
   if (req.method === "POST" && urlPath === "/api/auth/request-code") {
     const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
-    const result = auth.requestCode(body.email);
+    const result = await auth.requestCode(body.email);
     return sendJson(res, result.ok ? 200 : 400, result);
   }
 
   if (req.method === "POST" && urlPath === "/api/auth/verify") {
     const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
-    const result = auth.verifyCode(body.email, body.code, body.password);
+    const result = auth.verifyCode(body.email, body.code);
     if (!result.ok) return sendJson(res, 400, result);
     auth.setSessionCookie(res, result.token);
     return sendJson(res, 200, { ok: true, user: result.user });
@@ -159,18 +198,48 @@ async function handleApi(req, res, urlPath) {
   if (req.method === "GET" && urlPath === "/api/me") {
     const session = auth.currentUser(req);
     const listed = jobs.listJobs(me);
+    const user = session?.user || null;
     return sendJson(res, 200, {
-      user: session?.user ? { id: session.user.id, email: session.user.email } : null,
-      quota: session?.user
+      user: user
         ? {
-            freeUsed: session.user.freeUsed || 0,
+            id: user.id,
+            email: user.email,
+            name: user.name || "",
+            createdAt: user.createdAt || null,
+            renew: !!user.renew
+          }
+        : null,
+      quota: user
+        ? {
+            freeUsed: user.freeUsed || 0,
             freeLimit: config.limits.freeMaterials,
-            weekRemaining: session.user.weekRemaining || 0,
-            pack: session.user.pack || "none"
+            weekRemaining: user.weekRemaining || 0,
+            pack: user.pack || "none"
           }
         : { freeUsed: 0, freeLimit: 3, weekRemaining: 0, pack: "none" },
       materials: listed.materials
     });
+  }
+
+  if (req.method === "POST" && urlPath === "/api/me") {
+    const session = auth.currentUser(req);
+    if (!session?.user) return sendJson(res, 401, { message: "Войдите в аккаунт." });
+    const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
+    const name = String(body.name || "").trim().slice(0, 80);
+    const updated = withDb((db) => {
+      const user = db.users.find((item) => item.id === session.user.id);
+      if (!user) return null;
+      user.name = name;
+      return {
+        id: user.id,
+        email: user.email,
+        name: user.name || "",
+        createdAt: user.createdAt || null,
+        renew: !!user.renew
+      };
+    });
+    if (!updated) return sendJson(res, 404, { message: "Пользователь не найден." });
+    return sendJson(res, 200, { ok: true, user: updated });
   }
 
   if (req.method === "POST" && urlPath === "/api/strategy") {
@@ -198,7 +267,7 @@ async function handleApi(req, res, urlPath) {
   }
 
   if (req.method === "POST" && urlPath === "/api/materials/generate") {
-    const body = JSON.parse((await readBody(req, 8_000_000)).toString("utf8") || "{}");
+    const body = JSON.parse((await readBody(req, 40_000_000)).toString("utf8") || "{}");
     try {
       const created = jobs.enqueueMaterials({
         userId: me.user?.id || null,
@@ -217,6 +286,150 @@ async function handleApi(req, res, urlPath) {
 
   if (req.method === "GET" && urlPath === "/api/jobs") {
     return sendJson(res, 200, jobs.listJobs(me));
+  }
+
+  if (req.method === "GET" && urlPath === "/api/videos/formats") {
+    return sendJson(res, 200, {
+      formats: video.listPublicFormats(),
+      videoProviderReady: video.isVideoProviderReady(),
+      maxSeconds: config.video.maxSeconds
+    });
+  }
+
+  if (req.method === "POST" && urlPath === "/api/videos/estimate") {
+    const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
+    return sendJson(res, 200, video.estimateCostUsd(body.format, body.durationSec));
+  }
+
+  if (req.method === "GET" && urlPath === "/api/videos") {
+    return sendJson(res, 200, { jobs: video.listVideoJobs(me) });
+  }
+
+  if (req.method === "POST" && urlPath === "/api/videos/clips") {
+    try {
+      const rawName = req.headers["x-filename"] || "";
+      let filename = "clip.mp4";
+      try {
+        filename = decodeURIComponent(String(rawName)) || filename;
+      } catch (error) {
+        filename = String(rawName || filename);
+      }
+      const saved = await video.saveUploadStream(req, {
+        filename,
+        mimeType: req.headers["content-type"] || "",
+        limitBytes: video.MAX_CLIP_BYTES
+      });
+      return sendJson(res, 200, {
+        clipId: saved.clipId,
+        name: saved.name,
+        size: saved.size
+      });
+    } catch (error) {
+      console.error("[video-upload]", error);
+      return sendJson(res, 400, { message: error.message || "Не удалось загрузить видеокусок." });
+    }
+  }
+
+  if (req.method === "POST" && urlPath === "/api/videos") {
+    let body;
+    try {
+      body = JSON.parse((await readBody(req, 20_000_000)).toString("utf8") || "{}");
+    } catch (error) {
+      return sendJson(res, 400, {
+        message: "Не удалось принять видео. Попробуйте MP4/MOV и отправьте снова."
+      });
+    }
+    try {
+      const created = video.enqueueVideoJob({
+        userId: me.user?.id || null,
+        guestId: me.guestId,
+        materialId: body.materialId || null,
+        format: body.format,
+        topic: body.topic || "",
+        idea: body.idea || "",
+        editNotes: body.editNotes || "",
+        palette: body.palette || { mode: "auto" },
+        thesis: body.thesis || "",
+        cta: body.cta || "",
+        brief: body.brief || null,
+        durationSec: body.durationSec,
+        clips: body.clips || [],
+        images: body.images || []
+      });
+      return sendJson(res, 200, { job: created });
+    } catch (error) {
+      console.error("[video]", error);
+      return sendJson(res, 400, { message: error.message || "Не удалось создать видеозадачу." });
+    }
+  }
+
+  const videoMatch = urlPath.match(/^\/api\/videos\/([^/]+)(?:\/(cancel|subtitles|rebuild))?$/);
+  if (videoMatch) {
+    const videoId = decodeURIComponent(videoMatch[1]);
+    const action = videoMatch[2] || "";
+    if (req.method === "GET" && !action) {
+      const job = video.getVideoJob(videoId, me);
+      if (!job) return sendJson(res, 404, { message: "Задача не найдена." });
+      return sendJson(res, 200, { job });
+    }
+    if (req.method === "POST" && action === "cancel") {
+      try {
+        return sendJson(res, 200, { job: video.cancelVideoJob(videoId, me) });
+      } catch (error) {
+        return sendJson(res, 400, { message: error.message });
+      }
+    }
+    if (req.method === "POST" && action === "subtitles") {
+      const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
+      try {
+        return sendJson(res, 200, { job: video.updateSubtitles(videoId, me, body.segments || []) });
+      } catch (error) {
+        return sendJson(res, 400, { message: error.message });
+      }
+    }
+    if (req.method === "POST" && action === "rebuild") {
+      try {
+        const body = JSON.parse((await readBody(req)).toString("utf8") || "{}");
+        const job = await video.rebuildTalkingHead(videoId, me, {
+          editNotes: body.editNotes,
+          palette: body.palette,
+          retranscribe: body.retranscribe === true
+        });
+        return sendJson(res, 200, { job });
+      } catch (error) {
+        return sendJson(res, 400, { message: error.message });
+      }
+    }
+  }
+
+  if (req.method === "POST" && urlPath === "/api/materials/image") {
+    const body = JSON.parse((await readBody(req, 12_000_000)).toString("utf8") || "{}");
+    const mode = body.mode || (body.imageBase64 ? "upload" : "regenerate");
+    try {
+      if (mode === "regenerate-slide") {
+        const material = await jobs.applySlideImage({
+          materialId: body.materialId,
+          owner: me,
+          slideIndex: Number(body.slideIndex ?? 0),
+          slideText: body.slideText || "",
+          note: body.note || "",
+          imageBase64: body.imageBase64 || "",
+          mimeType: body.mimeType || "image/png"
+        });
+        return sendJson(res, 200, { material });
+      }
+      const material = await jobs.applyMaterialImage({
+        materialId: body.materialId,
+        owner: me,
+        imageBase64: body.imageBase64 || "",
+        mimeType: body.mimeType || "image/png",
+        note: body.note || "",
+        mode
+      });
+      return sendJson(res, 200, { material });
+    } catch (error) {
+      return sendJson(res, 400, { message: error.message });
+    }
   }
 
   if (req.method === "POST" && urlPath === "/api/transcribe") {
@@ -325,8 +538,13 @@ const server = http.createServer(async (req, res) => {
       return await handleApi(req, res, urlPath);
     }
     if (urlPath.startsWith("/media/")) {
-      const file = path.join(config.storagePath, path.basename(urlPath));
-      if (!file.startsWith(config.storagePath) || !fs.existsSync(file)) {
+      const rel = decodeURIComponent(urlPath.slice("/media/".length)).replace(/^\/+/, "");
+      if (!rel || rel.includes("..")) {
+        res.writeHead(404);
+        return res.end("not found");
+      }
+      const file = path.resolve(config.storagePath, rel);
+      if (!file.startsWith(path.resolve(config.storagePath)) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
         res.writeHead(404);
         return res.end("not found");
       }
@@ -345,6 +563,10 @@ const server = http.createServer(async (req, res) => {
     sendJson(res, 500, { message: error.message || "Ошибка сервера." });
   }
 });
+
+server.requestTimeout = 30 * 60 * 1000;
+server.headersTimeout = 31 * 60 * 1000;
+server.timeout = 30 * 60 * 1000;
 
 server.listen(config.port, "127.0.0.1", () => {
   console.log(`Неделя: ${config.publicBaseUrl}`);

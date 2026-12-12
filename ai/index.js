@@ -40,13 +40,18 @@ function ctx(extra) {
 }
 
 function demoStrategy(brief) {
+  const voice = String(brief.voiceText || "").trim();
   return {
-    business: `По вашим данным это «${brief.name || "проект"}» в нише «${brief.niche || "не указана"}». Главное предложение: ${brief.offer || "ещё не описано"}.`,
+    business: `По вашим данным это «${brief.name || "проект"}» в нише «${brief.niche || "не указана"}». Главное предложение: ${brief.offer || "ещё не описано"}.${voice ? " Устные пояснения учтены." : ""}`,
     audience: brief.audience || "Гипотеза для проверки: аудитория пока описана коротко — уточните, кому полезен продукт.",
     advantages: brief.offer ? `Акцент на конкретном предложении: ${brief.offer}.` : "Гипотеза для проверки: зафиксируйте одно отличие предложения.",
     problems: "Раскрываем понятные вопросы выбора и следующего шага без выдуманных страхов.",
     formats: "Рекомендуем микс: пост с фактом, карусель-объяснение, рилс из ваших фото или короткого видео.",
-    sources: brief.sources ? `Учитываем ссылки пользователя: ${brief.sources}` : "Опираемся на бриф. Внешних источников пока нет.",
+    sources: [
+      brief.sources ? `Учитываем ссылки пользователя: ${brief.sources}` : "Опираемся на бриф.",
+      voice ? `Голосовые пояснения: ${voice}` : "",
+      brief.extra ? `Дополнительно: ${brief.extra}` : ""
+    ].filter(Boolean).join(" "),
     demo: true
   };
 }
@@ -61,8 +66,8 @@ function demoPlan(limit) {
     return base.concat([
       { topic: "Разбор ошибки", goal: "Углубить понимание", format: "post", awareness: "Осознаёт проблему", thesis: "Одна частая ошибка", cta: "Прочитать" },
       { topic: "Сравнение вариантов", goal: "Помочь выбрать", format: "carousel", awareness: "Рассматривает решения", thesis: "Критерии без чужих кейсов", cta: "Спросить" },
-      { topic: "Демонстрация работы", goal: "Показать процесс", format: "reel", awareness: "Знает продукт", thesis: "Короткий процесс", cta: "Написать", reelType: "demo" },
-      { topic: "Как обратиться", goal: "Снять трение", format: "reel", awareness: "Готов купить", thesis: "Точный следующий шаг", cta: "Связаться", reelType: "talking" }
+      { topic: "Демонстрация работы", goal: "Показать процесс", format: "reel", awareness: "Знает продукт", thesis: "Короткий процесс", cta: "Написать", reelType: "realistic", reelDuration: 15 },
+      { topic: "Как обратиться", goal: "Снять трение", format: "reel", awareness: "Готов купить", thesis: "Точный следующий шаг", cta: "Связаться", reelType: "talking_head", reelDuration: 15 }
     ]).slice(0, 7);
   }
   return base.slice(0, limit).map((item) => ({ ...item, demo: true }));
@@ -125,7 +130,11 @@ async function generateMaterial(input) {
     strategy: input.strategy,
     planItem: input.planItem
   });
-  return { ...result, demo: false, provider: provider.adapter.name };
+  const format = input.planItem?.format || "post";
+  const slides = format === "carousel"
+    ? (Array.isArray(result.slides) ? result.slides.slice(0, 5) : [])
+    : [];
+  return { ...result, slides, demo: false, provider: provider.adapter.name };
 }
 
 async function generateImage(input) {
@@ -137,7 +146,28 @@ async function generateImage(input) {
   return provider.adapter.generateImage({
     apiKey: provider.apiKey,
     model: provider.imageModel,
-    prompt: input.prompt
+    prompt: input.prompt,
+    size: input.size,
+    quality: input.quality,
+    background: input.background,
+    outputFormat: input.outputFormat
+  });
+}
+
+async function editImage(input) {
+  if (!resolveProvider() || !config.liveAi) {
+    unavailable("editImage");
+  }
+  const provider = ctx({ action: "editImage" });
+  if (!provider.adapter.editImage) {
+    throw new Error("Правка изображения у текущего провайдера недоступна.");
+  }
+  return provider.adapter.editImage({
+    apiKey: provider.apiKey,
+    model: provider.imageModel,
+    prompt: input.prompt,
+    filePath: input.filePath,
+    mimeType: input.mimeType
   });
 }
 
@@ -157,13 +187,50 @@ async function transcribeAudio(input) {
   });
 }
 
+const SUPPORT_SYSTEM = `Ты iBot сервиса «Неделя» — помощник по контенту для соцсетей.
+Говори по-русски, коротко и по делу, дружелюбно, без канцелярита.
+Помогай с идеями постов, каруселей, рилсов, заголовков, хуков, структуры недели, тона и оффера.
+Не выдумывай факты о бизнесе клиента, цены, отзывы и гарантии — если данных мало, задай 1–2 уточняющих вопроса.
+Не обещай публикацию в соцсети от имени сервиса и не выдавай себя за живого человека Элину.
+Если нужен индивидуальный разбор стратегии или сложный кейс — мягко предложи написать Элине Читловой в Telegram/MAX.
+Сервис «Неделя» помогает собрать посты, карусели и рилсы на неделю.`;
+
+async function supportChat(input) {
+  if (!config.liveAi) {
+    const error = new Error("Живой чат пока выключен. Включите LIVE_AI_ENABLED=true и добавьте OPENAI_API_KEY.");
+    error.code = "AI_DISABLED";
+    throw error;
+  }
+  if (!config.ai.openaiKey || !openai.chatText) {
+    const error = new Error("Для iBot нужен OPENAI_API_KEY — чат идёт через актуальную модель ChatGPT.");
+    error.code = "AI_UNAVAILABLE";
+    throw error;
+  }
+  const message = String(input.message || "").trim().slice(0, 2000);
+  if (!message) throw new Error("Напишите вопрос.");
+  const history = Array.isArray(input.history) ? input.history : [];
+  const result = await openai.chatText({
+    apiKey: config.ai.openaiKey,
+    model: config.ai.openaiChatModel || "gpt-6.2-astra",
+    system: SUPPORT_SYSTEM,
+    messages: [...history, { role: "user", content: message }]
+  });
+  if (!result.text) throw new Error("Пустой ответ модели. Попробуйте ещё раз.");
+  return {
+    reply: result.text,
+    model: result.model || config.ai.openaiChatModel
+  };
+}
+
 module.exports = {
   resolveProvider,
   generateStrategy,
   generateContentPlan,
   generateMaterial,
   generateImage,
+  editImage,
   transcribeAudio,
+  supportChat,
   demoStrategy,
   demoPlan
 };

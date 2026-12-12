@@ -1,0 +1,97 @@
+{
+  "_comment": "Неполный пример plan v2.1 (два эпизода). Не эталон всей истории.",
+  "version": "2.1",
+  "timelineRevision": "tl_example_1",
+  "styleRevision": "style_pearl_cobalt_coral",
+  "fpsNumerator": 30,
+  "fpsDenominator": 1,
+  "durationMs": 12000,
+  "semanticAnalysis": {
+    "theme": "Благодарность за вебинар и предзапись",
+    "goal": "Поблагодарить и пригласить на январь",
+    "audience": "Участники вебинара",
+    "mainIdea": "Спасибо за участие; открыта предзапись на январь",
+    "accents": ["благодарность", "приглашение", "январь"]
+  },
+  "phrasePlan": [
+    {
+      "phraseId": "ph1",
+      "startWordId": "w12",
+      "endWordId": "w18",
+      "text": "Спасибо всем, кто был на вебинаре",
+      "sense": "Благодарность аудитории за участие в событии",
+      "viewerShouldUnderstand": "Было онлайн-событие с людьми",
+      "visualTask": "Показать событие и аудиторию",
+      "showMode": "infographic",
+      "sceneMode": "new",
+      "eventId": "ev_event_audience_1",
+      "anchorWordId": "w15",
+      "speakerOnlyReason": null
+    },
+    {
+      "phraseId": "ph2",
+      "startWordId": "w40",
+      "endWordId": "w48",
+      "text": "Открыта предзапись на январь",
+      "sense": "Календарное подтверждение записи",
+      "viewerShouldUnderstand": "Можно записаться на январь",
+      "visualTask": "Календарь и отметка подтверждения",
+      "showMode": "infographic",
+      "sceneMode": "new",
+      "eventId": "ev_calendar_1",
+      "anchorWordId": "w45",
+      "speakerOnlyReason": null
+    }
+  ],
+  "events": [
+    {
+      "eventId": "ev_event_audience_1",
+      "templateId": "event_audience",
+      "engine": "hyperframes",
+      "templateVersion": "1",
+      "startWordId": "w12",
+      "endWordId": "w18",
+      "anchorWordId": "w15",
+      "assetIds": ["icon_screen", "icon_audience"],
+      "content": {
+        "title": "Вебинар",
+        "emotion": "thanks"
+      },
+      "layoutIntent": "safe_top_right",
+      "actions": [
+        {
+          "actionId": "a1",
+          "anchorWordId": "w15",
+          "kind": "reveal_composition",
+          "sfx": "soft-pop"
+        }
+      ]
+    },
+    {
+      "eventId": "ev_calendar_1",
+      "templateId": "calendar_confirmation",
+      "engine": "hyperframes",
+      "templateVersion": "1",
+      "startWordId": "w40",
+      "endWordId": "w48",
+      "anchorWordId": "w45",
+      "assetIds": ["icon_calendar", "icon_check"],
+      "content": {
+        "monthLabel": "Январь",
+        "confirmed": true
+      },
+      "layoutIntent": "safe_top_right",
+      "actions": [
+        {
+          "actionId": "a2",
+          "anchorWordId": "w45",
+          "kind": "flip_confirm",
+          "sfx": "confirm"
+        }
+      ]
+    }
+  ],
+  "broll": [],
+  "needsAsset": [],
+  "needsReview": []
+}

@@ -1,0 +1,274 @@
+[
+  {
+    "text": "Может ли машина",
+    "startMs": 136,
+    "endMs": 1118,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "так общаться,",
+    "startMs": 1118,
+    "endMs": 1854,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "чтобы её приняли\nза человека?",
+    "startMs": 1854,
+    "endMs": 3464,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "Британский учёный",
+    "startMs": 3518,
+    "endMs": 4691,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "Алан Тьюринг",
+    "startMs": 4718,
+    "endMs": 5509,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "придумал\nпростую проверку.",
+    "startMs": 5727,
+    "endMs": 7418,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "Судья сидит перед",
+    "startMs": 7554,
+    "endMs": 8618,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "двумя тёмными\nокнами чата.",
+    "startMs": 8618,
+    "endMs": 10364,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "За одним окном",
+    "startMs": 10527,
+    "endMs": 11454,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "скрывается человек,",
+    "startMs": 11454,
+    "endMs": 12682,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "за другим — ИИ.",
+    "startMs": 12791,
+    "endMs": 13991,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "Судья задаёт вопросы",
+    "startMs": 14264,
+    "endMs": 15627,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "и по ответам\nдолжен определить,",
+    "startMs": 15709,
+    "endMs": 17591,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "за каким окном",
+    "startMs": 17618,
+    "endMs": 18327,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "скрывается человек,",
+    "startMs": 18436,
+    "endMs": 19582,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "за каким — ИИ.",
+    "startMs": 19664,
+    "endMs": 20982,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "Если ошибается",
+    "startMs": 21164,
+    "endMs": 22336,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "или не может решить —",
+    "startMs": 22336,
+    "endMs": 23400,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "машина тест прошла.",
+    "startMs": 23564,
+    "endMs": 24873,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "И вот что интересно.",
+    "startMs": 24927,
+    "endMs": 26154,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "В 2025 году",
+    "startMs": 26336,
+    "endMs": 27546,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "ChatGPT 4.5",
+    "startMs": 27709,
+    "endMs": 29454,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "принимали за человека",
+    "startMs": 29618,
+    "endMs": 30791,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "чаще, чем\nнастоящих людей.",
+    "startMs": 30791,
+    "endMs": 32618,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "Поэтому многие считают,",
+    "startMs": 32646,
+    "endMs": 33954,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "что этот тест устарел.",
+    "startMs": 34036,
+    "endMs": 35482,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "Отличить ИИ",
+    "startMs": 35754,
+    "endMs": 36654,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "по ответам от человека",
+    "startMs": 36791,
+    "endMs": 38346,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "уже практически\nневозможно.",
+    "startMs": 38509,
+    "endMs": 40118,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "А как считаешь ты?",
+    "startMs": 40364,
+    "endMs": 41427,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "Тест Тьюринга",
+    "startMs": 41591,
+    "endMs": 42273,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "всё ещё работает",
+    "startMs": 42273,
+    "endMs": 43200,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "или уже нет?",
+    "startMs": 43227,
+    "endMs": 43936,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  },
+  {
+    "text": "Пиши в комментариях.",
+    "startMs": 44154,
+    "endMs": 45218,
+    "timestampMs": null,
+    "confidence": null,
+    "pageBreakAfter": true
+  }
+]

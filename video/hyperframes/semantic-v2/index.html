@@ -1,0 +1,684 @@
+<!doctype html>
+<html
+  lang="ru"
+  data-composition-variables='[
+    {"id":"accent","type":"color","label":"Accent","default":"#FF997F"},
+    {"id":"panel","type":"color","label":"Panel","default":"#10285E"},
+    {"id":"ink","type":"color","label":"Ink","default":"#FFFFFF"},
+    {"id":"endSec","type":"number","label":"End","default":13.4}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        margin: 0; width: 1080px; height: 1920px;
+        overflow: hidden; background: transparent;
+      }
+      #root {
+        position: relative; width: 1080px; height: 1920px;
+        background: transparent;
+        font-family: Bahnschrift, "Segoe UI", sans-serif;
+      }
+      .safe {
+        position: absolute; left: 640px; top: 72px;
+        width: 400px; height: 520px;
+      }
+      .vf {
+        position: absolute; width: 34px; height: 34px;
+        border: 4.5px solid var(--accent);
+        opacity: 0; filter: drop-shadow(0 2px 8px rgba(0,0,0,.4));
+      }
+      .vf-tl { left: 36px; top: 36px; border-right: 0; border-bottom: 0; border-radius: 6px 0 0 0; }
+      .vf-br { right: 36px; bottom: 120px; border-left: 0; border-top: 0; border-radius: 0 0 6px 0; }
+      .pulse {
+        position: absolute; left: 50%; top: 42%;
+        width: 14px; height: 14px; margin: -7px 0 0 -7px;
+        border-radius: 50%; background: var(--accent);
+        opacity: 0; box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 70%, transparent);
+      }
+      .tpl {
+        position: absolute; inset: 0; opacity: 0; pointer-events: none;
+      }
+      .card {
+        border-radius: 18px;
+        background: linear-gradient(160deg, color-mix(in srgb, var(--panel) 88%, white), var(--panel));
+        border: 1.5px solid color-mix(in srgb, var(--accent) 55%, white);
+        box-shadow: 0 10px 22px rgba(0,0,0,.32);
+        color: var(--ink);
+      }
+      .event-screen {
+        position: absolute; left: 40px; top: 40px; width: 280px; height: 160px;
+        border-radius: 16px; overflow: hidden;
+        background: linear-gradient(145deg, color-mix(in srgb, var(--panel) 70%, #000), var(--panel));
+        border: 2px solid color-mix(in srgb, var(--accent) 60%, white);
+      }
+      .event-screen::after {
+        content: ""; position: absolute; left: 18px; right: 18px; top: 22px; bottom: 36px;
+        border-radius: 8px; background: color-mix(in srgb, var(--accent) 25%, #1a1a2e);
+      }
+      .event-title {
+        position: absolute; left: 40px; top: 220px;
+        padding: 10px 18px; font-size: 28px; font-weight: 700;
+        transform: scaleX(0.2); transform-origin: left center; opacity: 0;
+      }
+      .crowd {
+        position: absolute; left: 48px; top: 290px; display: flex; gap: 10px; opacity: 0;
+      }
+      .crowd span {
+        width: 28px; height: 28px; border-radius: 50%;
+        background: color-mix(in srgb, var(--accent) 70%, white);
+        box-shadow: 0 4px 10px rgba(0,0,0,.25);
+      }
+      .mic-wrap { position: absolute; left: 70px; top: 70px; width: 320px; height: 200px; opacity: 0; }
+      .mic { position: absolute; left: 18px; top: 28px; width: 56px; height: 120px; }
+      .mic-head {
+        width: 56px; height: 72px; border-radius: 28px;
+        background: linear-gradient(160deg, color-mix(in srgb, var(--panel) 80%, white), var(--panel));
+        border: 2px solid color-mix(in srgb, var(--accent) 65%, white);
+        box-shadow: 0 8px 18px rgba(0,0,0,.35);
+      }
+      .mic-grill {
+        position: absolute; left: 14px; top: 18px; width: 28px; height: 40px; border-radius: 14px;
+        background: repeating-linear-gradient(180deg, color-mix(in srgb, var(--ink) 35%, transparent) 0 2px, transparent 2px 5px);
+      }
+      .mic-stem {
+        position: absolute; left: 24px; top: 96px; width: 8px; height: 36px;
+        border-radius: 4px; background: color-mix(in srgb, var(--accent) 55%, #333);
+      }
+      .mic-base {
+        position: absolute; left: 10px; top: 128px; width: 36px; height: 8px;
+        border-radius: 4px; background: var(--panel);
+      }
+      .arc {
+        position: absolute; left: 78px; top: 22px; width: 70px; height: 70px;
+        border: 2.5px solid color-mix(in srgb, var(--accent) 80%, white);
+        border-radius: 50%; border-left-color: transparent; border-bottom-color: transparent;
+        opacity: 0; transform: rotate(-20deg);
+      }
+      .arc2 { left: 92px; width: 96px; height: 96px; top: 10px; }
+      .strip {
+        position: absolute; left: 8px; top: 168px; padding: 8px 18px; border-radius: 10px;
+        background: linear-gradient(145deg, color-mix(in srgb, var(--panel) 92%, white), var(--panel));
+        border: 1.5px solid color-mix(in srgb, var(--accent) 55%, white);
+        color: var(--ink); font-size: 28px; font-weight: 700;
+        opacity: 0; transform: scaleX(0.2); transform-origin: left center;
+      }
+      .calendar {
+        position: absolute; left: 90px; top: 120px; width: 150px; height: 168px;
+        border-radius: 16px;
+        background: linear-gradient(160deg, #fff8f0, #f0e4d4);
+        border: 2px solid color-mix(in srgb, var(--accent) 50%, #c9a08a);
+        box-shadow: 0 10px 22px rgba(0,0,0,.28);
+        opacity: 0; transform: rotateY(-70deg) translateY(10px);
+        transform-origin: left center;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        color: #3a2424; font-weight: 800;
+      }
+      .calendar .cap {
+        position: absolute; top: 0; left: 0; right: 0; height: 36px;
+        border-radius: 14px 14px 0 0; background: var(--accent);
+      }
+      .calendar .word { margin-top: 18px; font-size: 22px; }
+      .calendar .check {
+        margin-top: 10px; width: 36px; height: 36px; border-radius: 50%;
+        background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center;
+        font-size: 22px; opacity: 0; transform: scale(0.5);
+      }
+      .fan {
+        position: absolute; left: 20px; top: 100px; width: 360px; height: 280px;
+        display: flex; gap: 10px; align-items: flex-end; justify-content: center;
+      }
+      .fan .item {
+        width: 58px; height: 120px; opacity: 0; transform: translateY(24px);
+        display: flex; align-items: flex-end; justify-content: center;
+        padding-bottom: 12px; font-size: 22px; font-weight: 800;
+      }
+      .steps {
+        position: absolute; left: 24px; top: 110px; width: 350px; display: flex; flex-direction: column; gap: 14px;
+      }
+      .steps .step {
+        display: flex; align-items: center; gap: 12px; opacity: 0; transform: translateX(-16px);
+        padding: 12px 14px; font-size: 24px; font-weight: 700;
+      }
+      .steps .dot {
+        width: 18px; height: 18px; border-radius: 50%;
+        background: var(--accent); flex: 0 0 auto;
+      }
+      .obj-status {
+        position: absolute; left: 70px; top: 130px; width: 260px; text-align: center;
+      }
+      .obj-blob {
+        width: 140px; height: 140px; margin: 0 auto 16px;
+        border-radius: 28px;
+        background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 55%, white), var(--accent));
+        box-shadow: 0 12px 24px rgba(0,0,0,.3);
+        opacity: 0; transform: scale(0.7);
+      }
+      .obj-label {
+        display: inline-block; padding: 10px 18px; font-size: 26px; font-weight: 800; opacity: 0;
+      }
+      .obj-ok {
+        width: 42px; height: 42px; border-radius: 50%; margin: 12px auto 0;
+        background: var(--accent); color: #fff; font-size: 24px; font-weight: 800;
+        display: flex; align-items: center; justify-content: center;
+        opacity: 0; transform: scale(0.4);
+      }
+      .compare {
+        position: absolute; left: 30px; top: 140px; width: 340px;
+        display: flex; gap: 16px; justify-content: center;
+      }
+      .compare .side {
+        width: 150px; height: 160px; opacity: 0; transform: translateY(18px);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 26px; font-weight: 800; text-align: center; padding: 12px;
+      }
+      .metric {
+        position: absolute; left: 50px; top: 150px; width: 300px; text-align: center;
+      }
+      .metric .value {
+        font-size: 92px; font-weight: 900; color: var(--ink);
+        text-shadow: 0 8px 20px rgba(0,0,0,.35); opacity: 0; transform: scale(0.6);
+      }
+      .metric .unit {
+        margin-top: 8px; font-size: 28px; font-weight: 700; opacity: 0;
+        display: inline-block; padding: 8px 16px;
+      }
+      .send-hub {
+        position: absolute; left: 150px; top: 160px; width: 80px; height: 80px; border-radius: 50%;
+        background: var(--accent); opacity: 0; transform: scale(0.5);
+        box-shadow: 0 10px 22px rgba(0,0,0,.3);
+      }
+      .send-ray {
+        position: absolute; width: 70px; height: 8px; border-radius: 4px;
+        background: color-mix(in srgb, var(--accent) 80%, white); opacity: 0;
+        transform-origin: left center;
+      }
+      .farm-line, .cow-route {
+        position: absolute; left: 0; top: 0; width: 460px; height: 560px;
+        overflow: visible; opacity: 0; pointer-events: none;
+      }
+      .farm-line path, .cow-route path {
+        fill: none; stroke: var(--accent); stroke-width: 3;
+        stroke-linecap: round; stroke-linejoin: round;
+        filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 55%, transparent));
+      }
+      .ground {
+        position: absolute; left: 120px; top: 430px; width: 300px; height: 2px;
+        background: color-mix(in srgb, var(--accent) 45%, transparent);
+        opacity: 0; transform: scaleX(0); transform-origin: left;
+      }
+      .barn-wrap {
+        position: absolute; left: 160px; top: 210px; width: 200px; height: 160px;
+        opacity: 0; transform: translateY(12px);
+      }
+      .barn { width: 200px; height: auto; display: block; filter: drop-shadow(0 10px 16px rgba(0,0,0,.4)); }
+      .door {
+        position: absolute; top: 68px; width: 32px; height: 60px;
+        background: linear-gradient(180deg, #5a3a22, #3a2416);
+        border: 1.5px solid color-mix(in srgb, var(--accent) 40%, #2a180c);
+        transform-origin: left center; opacity: 0.92;
+      }
+      .door-l { left: 68px; }
+      .door-r { left: 100px; transform-origin: right center; }
+      .cow {
+        position: absolute; left: -160px; top: 300px; width: 130px; height: auto;
+        opacity: 0; filter: drop-shadow(0 8px 12px rgba(0,0,0,.35));
+      }
+      .gather {
+        position: absolute; left: 140px; top: 200px; width: 220px; height: 200px;
+        pointer-events: none;
+      }
+      .gather .vf { opacity: 0; }
+      .gather .vf-tl { left: 0; top: 0; }
+      .gather .vf-br { right: 0; bottom: 0; left: auto; top: auto; }
+      .broll-layer { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+      .callout-dot {
+        position: absolute; left: 620px; top: 980px;
+        width: 12px; height: 12px; border-radius: 50%;
+        background: var(--accent); opacity: 0;
+      }
+      .callout-svg { position: absolute; inset: 0; overflow: visible; }
+      .callout-svg path {
+        fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round;
+      }
+      .callout-label {
+        position: absolute; left: 700px; top: 760px;
+        padding: 10px 16px; border-radius: 12px;
+        background: color-mix(in srgb, var(--panel) 88%, black);
+        border: 1.5px solid color-mix(in srgb, var(--accent) 60%, white);
+        color: var(--ink); font-size: 30px; font-weight: 700;
+        opacity: 0; transform: translateY(8px);
+      }
+      .pip-frame {
+        position: absolute; left: 640px; top: 220px; width: 320px; height: 240px; opacity: 0;
+      }
+      .pip-frame .vf { opacity: 1; }
+      .pip-frame .vf-tl { left: 0; top: 0; }
+      .pip-frame .vf-br { right: 0; bottom: 0; left: auto; top: auto; }
+      .pip-seed {
+        position: absolute; left: 780px; top: 320px;
+        width: 16px; height: 16px; margin: -8px; border-radius: 50%;
+        background: var(--accent); opacity: 0;
+      }
+      .generic-host {
+        position: absolute; left: 640px; top: 80px; width: 400px; height: 520px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="semantic-v2"
+      data-start="0"
+      data-duration="13.4"
+      data-width="1080"
+      data-height="1920"
+      data-fps="30"
+    >
+      <div class="safe" id="safe">
+        <div class="vf vf-tl" id="vfTl"></div>
+        <div class="vf vf-br" id="vfBr"></div>
+        <div class="pulse" id="pulse"></div>
+
+        <div class="mic-wrap" id="micWrap">
+          <div class="mic">
+            <div class="mic-head"><div class="mic-grill"></div></div>
+            <div class="mic-stem"></div>
+            <div class="mic-base"></div>
+          </div>
+          <div class="arc" id="arc1"></div>
+          <div class="arc arc2" id="arc2"></div>
+          <div class="strip" id="strip">Репортаж</div>
+        </div>
+
+        <div class="tpl" id="tplEvent">
+          <div class="event-screen"></div>
+          <div class="event-title card" id="eventTitle">Событие</div>
+          <div class="crowd" id="crowd">
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div class="tpl" id="tplCalendar">
+          <div class="calendar" id="calendar">
+            <div class="cap"></div>
+            <div class="word" id="calWord">Сегодня</div>
+            <div class="check" id="calCheck">✓</div>
+          </div>
+        </div>
+
+        <div class="tpl" id="tplFan">
+          <div class="fan" id="fan"></div>
+        </div>
+
+        <div class="tpl" id="tplSteps">
+          <div class="steps" id="steps"></div>
+        </div>
+
+        <div class="tpl" id="tplObject">
+          <div class="obj-status">
+            <div class="obj-blob" id="objBlob"></div>
+            <div class="obj-label card" id="objLabel">Объект</div>
+            <div class="obj-ok" id="objOk">✓</div>
+          </div>
+        </div>
+
+        <div class="tpl" id="tplCompare">
+          <div class="compare">
+            <div class="side card" id="cmpL">Было</div>
+            <div class="side card" id="cmpR">Стало</div>
+          </div>
+        </div>
+
+        <div class="tpl" id="tplMetric">
+          <div class="metric">
+            <div class="value" id="metricValue">0</div>
+            <div class="unit card" id="metricUnit">ед.</div>
+          </div>
+        </div>
+
+        <div class="tpl" id="tplSend">
+          <div class="send-hub" id="sendHub"></div>
+          <div class="send-ray" id="ray1" style="left:190px;top:190px;transform:rotate(-35deg)"></div>
+          <div class="send-ray" id="ray2" style="left:220px;top:200px;transform:rotate(0deg)"></div>
+          <div class="send-ray" id="ray3" style="left:190px;top:210px;transform:rotate(35deg)"></div>
+        </div>
+
+        <svg class="farm-line" id="farmLine" viewBox="0 0 460 560" aria-hidden="true">
+          <path id="toBarn" d="M160 200 C 200 230, 230 250, 270 300" />
+        </svg>
+        <div class="ground" id="ground"></div>
+        <div class="barn-wrap" id="barnWrap">
+          <img class="barn clip" id="barn" src="assets/barn.png" alt="" data-start="0" data-duration="13" data-track-index="1" />
+          <div class="door door-l" id="doorL"></div>
+          <div class="door door-r" id="doorR"></div>
+        </div>
+        <svg class="cow-route" id="cowRoute" viewBox="0 0 460 560" aria-hidden="true">
+          <path id="cowPath" d="M40 420 C 90 400, 150 390, 220 400" />
+        </svg>
+        <img class="cow clip" id="cow" src="assets/cow.png" alt="" data-start="0" data-duration="13" data-track-index="2" />
+        <div class="gather" id="gather">
+          <div class="vf vf-tl"></div>
+          <div class="vf vf-br"></div>
+        </div>
+      </div>
+
+      <div class="broll-layer" id="brollLayer">
+        <div class="callout-dot" id="calloutDot"></div>
+        <svg class="callout-svg" viewBox="0 0 1080 1920" aria-hidden="true">
+          <path id="calloutPath" d="M626 986 C 660 920, 690 860, 740 800" />
+        </svg>
+        <div class="callout-label" id="calloutLabel">Кормление</div>
+      </div>
+
+      <div class="pip-frame" id="pipFrame">
+        <div class="vf vf-tl"></div>
+        <div class="vf vf-br"></div>
+      </div>
+      <div class="pip-seed" id="pipSeed"></div>
+
+      <script id="montage-plan" type="application/json">/*__PLAN__*/null</script>
+      <script>
+        (function () {
+          const vars = (window.__hyperframes && window.__hyperframes.getVariables)
+            ? window.__hyperframes.getVariables()
+            : {};
+          const accent = vars.accent || "#FF997F";
+          const panel = vars.panel || "#10285E";
+          const ink = vars.ink || "#FFFFFF";
+          document.documentElement.style.setProperty("--accent", accent);
+          document.documentElement.style.setProperty("--panel", panel);
+          document.documentElement.style.setProperty("--ink", ink);
+
+          let plan = null;
+          try {
+            const raw = document.getElementById("montage-plan").textContent
+              .replace(/^\/\*__PLAN__\*\//, "")
+              .trim();
+            plan = raw && raw !== "null" ? JSON.parse(raw) : null;
+          } catch (e) {
+            plan = null;
+          }
+
+          const timings = (plan && plan.timings) || {};
+          const n = (k, d) => Number(timings[k] ?? vars[k] ?? d);
+          const endSec = Math.max(4, n("graphicsEnd", n("endSec", Number(vars.endSec) || 13.4)));
+          document.getElementById("root").setAttribute("data-duration", String(endSec));
+
+          function prepPath(id) {
+            const path = document.getElementById(id);
+            if (!path) return null;
+            const len = path.getTotalLength();
+            path.style.strokeDasharray = String(len);
+            path.style.strokeDashoffset = String(len);
+            return path;
+          }
+
+          const tl = gsap.timeline({ paused: true });
+          const story = plan && plan.story;
+
+          function animateTemplate(scene, slotIndex) {
+            const at = Number(scene.atSec) || 0;
+            const content = scene.content || {};
+            const id = scene.templateId;
+            const yOff = (slotIndex % 3) * 8;
+
+            if (id === "focus_frame") {
+              const mode = content.mode || "open";
+              if (mode === "close_pip" || content.collapseAt != null) {
+                const look = at;
+                const please = Number(content.collapseAt != null ? content.collapseAt : at + 0.8);
+                tl.fromTo("#pipFrame", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: "power2.out" }, look);
+                tl.to("#pipFrame", { opacity: 0, scale: 0.2, duration: 0.4, ease: "power2.in" }, please);
+                tl.fromTo("#pipSeed", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.2 }, please + 0.25);
+                tl.to("#pipSeed", { opacity: 0, duration: 0.45 }, please + 0.5);
+              } else {
+                tl.to("#vfTl", { opacity: 1, duration: 0.25, ease: "power2.out" }, at);
+                tl.to("#vfBr", { opacity: 1, duration: 0.25, ease: "power2.out" }, at);
+                tl.fromTo("#pulse", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1.15, duration: 0.22 }, at + 0.05);
+                tl.to("#pulse", { opacity: 0.35, scale: 1, duration: 0.35 }, at + 0.28);
+              }
+              return;
+            }
+
+            if (id === "event_audience") {
+              if (content.withMic) {
+                tl.to("#micWrap", { opacity: 1, duration: 0.35 }, Math.max(0, at - 1.4));
+                tl.fromTo("#arc1", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.28 }, Math.max(0, at - 1.2));
+                tl.fromTo("#arc2", { opacity: 0, scale: 0.7 }, { opacity: 0.85, scale: 1, duration: 0.28 }, Math.max(0, at - 1.05));
+                const title = content.title || "Событие";
+                document.getElementById("strip").textContent = title;
+                tl.to("#strip", { opacity: 1, scaleX: 1, duration: 0.4, ease: "power3.out" }, at);
+              } else {
+                document.getElementById("eventTitle").textContent = content.title || "Событие";
+                tl.to("#tplEvent", { opacity: 1, duration: 0.2 }, at);
+                tl.fromTo("#eventTitle", { opacity: 0, scaleX: 0.2 }, { opacity: 1, scaleX: 1, duration: 0.4 }, at + 0.05);
+                tl.to("#crowd", { opacity: 1, duration: 0.35 }, at + 0.2);
+              }
+              return;
+            }
+
+            if (id === "calendar_confirmation") {
+              document.getElementById("calWord").textContent = content.monthLabel || "Дата";
+              tl.to("#tplCalendar", { opacity: 1, duration: 0.15 }, at);
+              tl.to("#calendar", { opacity: 1, rotateY: 0, y: 0, duration: 0.4, ease: "back.out(1.4)" }, at);
+              if (content.confirmed !== false) {
+                tl.to("#calCheck", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.6)" }, at + 0.25);
+              }
+              return;
+            }
+
+            if (id === "item_fan") {
+              const fan = document.getElementById("fan");
+              fan.innerHTML = "";
+              const count = Math.max(2, Math.min(5, Number(content.count) || (content.labels || []).length || 4));
+              const labels = content.labels || Array.from({ length: count }, (_, i) => String(i + 1));
+              for (let i = 0; i < count; i++) {
+                const el = document.createElement("div");
+                el.className = "item card";
+                el.textContent = labels[i] || String(i + 1);
+                fan.appendChild(el);
+              }
+              tl.to("#tplFan", { opacity: 1, duration: 0.12 }, at);
+              const items = fan.querySelectorAll(".item");
+              items.forEach((el, i) => {
+                tl.to(el, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }, at + i * 0.12);
+              });
+              return;
+            }
+
+            if (id === "process_steps" && content.farmAssets) {
+              // farm process handled in farm story branch
+              return;
+            }
+
+            if (id === "process_steps") {
+              const host = document.getElementById("steps");
+              host.innerHTML = "";
+              const steps = content.steps || ["Материал", "Действие", "Результат"];
+              steps.forEach((label) => {
+                const row = document.createElement("div");
+                row.className = "step card";
+                row.innerHTML = `<span class="dot"></span><span>${label}</span>`;
+                host.appendChild(row);
+              });
+              tl.to("#tplSteps", { opacity: 1, duration: 0.12 }, at);
+              host.querySelectorAll(".step").forEach((el, i) => {
+                tl.to(el, { opacity: 1, x: 0, duration: 0.3, ease: "power2.out" }, at + i * 0.15);
+              });
+              return;
+            }
+
+            if (id === "object_status" && content.asset === "barn") {
+              return;
+            }
+
+            if (id === "object_status") {
+              document.getElementById("objLabel").textContent = content.label || "Готово";
+              tl.to("#tplObject", { opacity: 1, y: yOff, duration: 0.12 }, at);
+              tl.to("#objBlob", { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.4)" }, at);
+              tl.to("#objLabel", { opacity: 1, duration: 0.3 }, at + 0.15);
+              if (content.confirmed !== false) {
+                tl.to("#objOk", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.5)" }, at + 0.28);
+              }
+              return;
+            }
+
+            if (id === "comparison_pair") {
+              document.getElementById("cmpL").textContent = content.left || "Было";
+              document.getElementById("cmpR").textContent = content.right || "Стало";
+              tl.to("#tplCompare", { opacity: 1, duration: 0.12 }, at);
+              tl.to("#cmpL", { opacity: 1, y: 0, duration: 0.35 }, at);
+              tl.to("#cmpR", { opacity: 1, y: 0, duration: 0.35 }, at + 0.15);
+              return;
+            }
+
+            if (id === "metric_counter") {
+              document.getElementById("metricValue").textContent = content.value || "0";
+              document.getElementById("metricUnit").textContent = content.unit || "";
+              tl.to("#tplMetric", { opacity: 1, duration: 0.12 }, at);
+              tl.to("#metricValue", { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.5)" }, at);
+              tl.to("#metricUnit", { opacity: 1, duration: 0.3 }, at + 0.15);
+              return;
+            }
+
+            if (id === "send_or_spread") {
+              tl.to("#tplSend", { opacity: 1, duration: 0.12 }, at);
+              tl.to("#sendHub", { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.5)" }, at);
+              ["#ray1", "#ray2", "#ray3"].forEach((sel, i) => {
+                tl.to(sel, { opacity: 1, width: 90, duration: 0.28 }, at + 0.12 + i * 0.08);
+              });
+              return;
+            }
+
+            if (id === "broll_cutaway") {
+              const calloutAt = Number(content.calloutAt != null ? content.calloutAt : at + 0.8);
+              const labelAt = Number(content.labelAt != null ? content.labelAt : calloutAt + 0.5);
+              if (content.calloutLabel) {
+                document.getElementById("calloutLabel").textContent = content.calloutLabel;
+              }
+              tl.set("#brollLayer", { opacity: 1 }, at + 0.15);
+              tl.to("#calloutDot", { opacity: 1, duration: 0.2 }, calloutAt);
+              const calloutPath = prepPath("calloutPath");
+              if (calloutPath) {
+                tl.to(calloutPath, { strokeDashoffset: 0, duration: 0.55, ease: "power1.inOut" }, calloutAt + 0.05);
+              }
+              tl.to("#calloutLabel", { opacity: 1, y: 0, duration: 0.35 }, labelAt);
+              return;
+            }
+          }
+
+          if (story === "farm_report") {
+            const greetSec = n("greetSec", 0.55);
+            const leadSec = n("leadSec", 1.8);
+            const reportSec = n("reportSec", 3.3);
+            const farmSec = n("farmSec", 4.2);
+            const gotSec = n("gotSec", 5.3);
+            const todaySec = n("todaySec", 5.9);
+            const neuSec = n("neuSec", 6.85);
+            const cowsSec = n("cowsSec", 7.15);
+            const wantSec = n("wantSec", 7.9);
+            const showSec = n("showSec", 8.6);
+            const tellSec = n("tellSec", 9.65);
+            const workSec = n("workSec", 10.4);
+            const lookSec = n("lookSec", 11.7);
+            const pleaseSec = n("pleaseSec", 12.5);
+
+            const toBarn = prepPath("toBarn");
+            const cowPath = prepPath("cowPath");
+            const calloutPath = prepPath("calloutPath");
+
+            tl.to("#vfTl", { opacity: 1, duration: 0.25, ease: "power2.out" }, greetSec);
+            tl.to("#vfBr", { opacity: 1, duration: 0.25, ease: "power2.out" }, greetSec);
+            tl.fromTo("#pulse", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1.15, duration: 0.22, ease: "power2.out" }, greetSec + 0.05);
+            tl.to("#pulse", { opacity: 0.35, scale: 1, duration: 0.35 }, greetSec + 0.28);
+
+            tl.to("#vfTl", { left: 8, top: 8, duration: 0.45, ease: "power2.inOut" }, leadSec);
+            tl.to("#vfBr", { right: 8, bottom: 80, duration: 0.45, ease: "power2.inOut" }, leadSec);
+            tl.to("#pulse", { opacity: 0, duration: 0.2 }, leadSec);
+            tl.to("#micWrap", { opacity: 1, duration: 0.35, ease: "power2.out" }, leadSec + 0.1);
+            tl.fromTo("#arc1", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.28, ease: "power2.out" }, leadSec + 0.25);
+            tl.fromTo("#arc2", { opacity: 0, scale: 0.7 }, { opacity: 0.85, scale: 1, duration: 0.28, ease: "power2.out" }, leadSec + 0.38);
+            tl.to(["#arc1", "#arc2"], { opacity: 0.25, duration: 0.5 }, leadSec + 0.7);
+
+            tl.to("#strip", { opacity: 1, scaleX: 1, duration: 0.4, ease: "power3.out" }, reportSec);
+
+            tl.to("#farmLine", { opacity: 1, duration: 0.12 }, farmSec);
+            if (toBarn) tl.to(toBarn, { strokeDashoffset: 0, duration: 0.55, ease: "power1.inOut" }, farmSec);
+            tl.to("#ground", { opacity: 1, scaleX: 1, duration: 0.35 }, farmSec + 0.15);
+            tl.to("#barnWrap", { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, farmSec + 0.2);
+            tl.to("#strip", { scaleX: 0.55, opacity: 0.85, duration: 0.3 }, farmSec + 0.15);
+            tl.to("#micWrap .mic", { scale: 0.82, x: -8, duration: 0.3 }, farmSec + 0.15);
+
+            tl.to("#doorL", { rotation: -42, duration: 0.45, ease: "power2.out" }, gotSec);
+            tl.to("#doorR", { rotation: 42, duration: 0.45, ease: "power2.out" }, gotSec);
+            document.getElementById("calWord").textContent = "Сегодня";
+            tl.to("#tplCalendar", { opacity: 1, duration: 0.1 }, todaySec);
+            tl.to("#calendar", { opacity: 1, rotateY: 0, y: 0, duration: 0.4, ease: "back.out(1.4)" }, todaySec);
+            tl.to("#calCheck", { opacity: 1, scale: 1, duration: 0.28 }, todaySec + 0.2);
+            tl.to("#strip", { opacity: 0, duration: 0.25 }, todaySec);
+
+            tl.to("#cowRoute", { opacity: 1, duration: 0.12 }, neuSec);
+            if (cowPath) tl.to(cowPath, { strokeDashoffset: 0, duration: 0.5, ease: "power1.inOut" }, neuSec);
+            tl.to("#cow", { opacity: 1, x: 200, duration: 0.7, ease: "power2.out" }, cowsSec);
+
+            tl.to(["#vfTl", "#vfBr"], { opacity: 0, duration: 0.2 }, wantSec);
+            tl.to("#gather .vf", { opacity: 1, duration: 0.25 }, wantSec);
+            tl.to("#safe", { opacity: 0, scale: 1.12, duration: 0.35, ease: "power2.in" }, Math.max(wantSec + 0.35, showSec - 0.25));
+            tl.set("#safe", { visibility: "hidden" }, showSec);
+            tl.set("#brollLayer", { opacity: 1 }, showSec + 0.2);
+
+            tl.to("#calloutDot", { opacity: 1, duration: 0.2 }, tellSec);
+            if (calloutPath) tl.to(calloutPath, { strokeDashoffset: 0, duration: 0.55, ease: "power1.inOut" }, tellSec + 0.05);
+            tl.to("#calloutLabel", { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, workSec);
+            tl.to("#brollLayer", { opacity: 0, duration: 0.3 }, lookSec - 0.15);
+
+            tl.fromTo("#pipFrame", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: "power2.out" }, lookSec);
+            tl.to("#pipFrame", { opacity: 0, scale: 0.2, duration: 0.4, ease: "power2.in" }, pleaseSec);
+            tl.fromTo("#pipSeed", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.2 }, pleaseSec + 0.25);
+            tl.to("#pipSeed", { opacity: 0, duration: 0.45, ease: "power1.out" }, pleaseSec + 0.5);
+            tl.to("#root > *", { opacity: 0, duration: 0.01 }, Math.max(endSec, pleaseSec + 1.0));
+          } else {
+            const scenes = (plan && plan.hfScenes) || [];
+            let slot = 0;
+            scenes.forEach((scene) => {
+              if (!scene || scene.templateId === "speaker_only") return;
+              animateTemplate(scene, slot++);
+              // hide previous heavy templates softly when next starts
+            });
+            // sequential fade of finished templates
+            for (let i = 0; i < scenes.length - 1; i++) {
+              const cur = scenes[i];
+              const next = scenes[i + 1];
+              if (!cur || !next) continue;
+              if (cur.templateId === "focus_frame" || cur.templateId === "broll_cutaway") continue;
+              const hideAt = Math.max(Number(cur.atSec) + 1.1, Number(next.atSec) - 0.15);
+              const map = {
+                event_audience: "#tplEvent",
+                calendar_confirmation: "#tplCalendar",
+                item_fan: "#tplFan",
+                process_steps: "#tplSteps",
+                object_status: "#tplObject",
+                comparison_pair: "#tplCompare",
+                metric_counter: "#tplMetric",
+                send_or_spread: "#tplSend"
+              };
+              const sel = map[cur.templateId];
+              if (sel && next.templateId !== cur.templateId) {
+                tl.to(sel, { opacity: 0, duration: 0.25 }, hideAt);
+              }
+            }
+            tl.to("#root > *", { opacity: 0, duration: 0.01 }, endSec);
+          }
+
+          window.__timelines = window.__timelines || {};
+          window.__timelines["semantic-v2"] = tl;
+        })();
+      </script>
+    </div>
+  </body>
+</html>

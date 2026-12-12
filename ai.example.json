@@ -2,5 +2,6 @@
   "apiKey": "",
   "xaiApiKey": "",
   "textModel": "gpt-4.1-mini",
-  "imageModel": "gpt-image-1"
+  "chatModel": "gpt-6.2-astra",
+  "imageModel": "gpt-image-2.6-flare"
 }

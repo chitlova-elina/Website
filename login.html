@@ -13,8 +13,8 @@
     <a class="enter" href="login.html">Войти</a>
   </header>
   <main class="wrap">
-    <h1>Вход</h1>
-    <p class="lead">Подтверждение почты кодом, затем пароль. Сессия действует семь суток.</p>
+    <h1>Вход и регистрация</h1>
+    <p class="lead">Введите почту и код из письма — пароль не нужен. Сессия сохраняется на 7 дней, потом нужно войти снова.</p>
     <form id="login-form" class="stack">
       <label class="field">
         <span>Почта</span>
@@ -24,10 +24,6 @@
         <label class="field">
           <span>Код из письма</span>
           <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code">
-        </label>
-        <label class="field">
-          <span>Пароль</span>
-          <input id="password" type="password" autocomplete="new-password">
         </label>
       </div>
       <button class="btn" type="submit" id="login-submit">Получить код</button>

@@ -23,18 +23,20 @@ form.addEventListener("submit", async (event) => {
       codeBox.hidden = false;
       stage = "code";
       submit.textContent = "Подтвердить и войти";
-      showNote(data.message || "Если почта настроена, код уже отправлен.");
-      if (data.devCode) showNote((data.message || "") + " Код для локальной разработки: " + data.devCode);
+      if (data.devCode) {
+        showNote((data.message || "Код для локальной проверки:") + " " + data.devCode);
+      } else {
+        showNote(data.message || "Код отправлен на почту.");
+      }
     } else {
       const code = document.querySelector("#code").value.trim();
-      const password = document.querySelector("#password").value;
-      if (!code || password.length < 8) {
+      if (!code) {
         submit.disabled = false;
-        return showNote("Нужны код и пароль не короче 8 символов.");
+        return showNote("Введите код из письма.");
       }
       await api("/api/auth/verify", {
         method: "POST",
-        body: JSON.stringify({ email, code, password })
+        body: JSON.stringify({ email, code })
       });
       location.href = "cabinet.html";
       return;
